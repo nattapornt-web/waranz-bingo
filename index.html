@@ -1,0 +1,1054 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WARANZ PARTY BINGO</title>
+
+<style>
+
+/* =========================================
+   SIZE CONTROL
+   ปรับตัวเลขตรงนี้ได้เองทั้งหมด
+========================================= */
+
+:root {
+
+    /* ขนาดโลโก้ฝั่งซ้าย */
+    --logo-size: 750px;
+
+    /* ขนาดวงล้อฝั่งขวา */
+    --wheel-size: 850px;
+
+    /* ขนาดอีโมจิบนวงล้อ */
+    --emoji-size: 40px;
+
+    /* ตำแหน่งอีโมจิบนวงล้อ */
+    --emoji-position: 0.85;
+
+    /* สัดส่วนพื้นที่ฝั่งซ้าย */
+    --left-width: 50%;
+
+    /* ขยับโลโก้ซ้าย-ขวา */
+    --logo-x: 100px;
+
+    /* ขยับโลโก้ขึ้น-ลง */
+    --logo-y: 0px;
+
+    /* ขยับวงล้อและปุ่มซ้าย-ขวา */
+    --wheel-x: -100px;
+
+    /* ขยับวงล้อและปุ่มขึ้น-ลง */
+    --wheel-y: 50px;
+
+    /* ระยะห่างจากขอบจอ */
+    --page-padding: 60px;
+
+    /* ระยะห่างวงล้อกับปุ่ม */
+    --button-spacing: 14px;
+
+    /* ระยะห่างระหว่างปุ่ม */
+    --button-gap: 12px;
+
+    /* ขนาดปุ่ม SPIN NOW */
+    --spin-button-width: 220px;
+    --spin-button-font: 19px;
+
+    /* ขนาดปุ่ม FULL SCREEN */
+    --fullscreen-button-width: 190px;
+    --fullscreen-button-font: 12px;
+
+    /* ขนาดกล่อง POPUP */
+    --popup-width: 400px;
+
+    /* ขนาดอีโมจิใน POPUP */
+    --popup-emoji-size: 120px;
+
+    /* ขนาดข้อความ YOUR BINGO */
+    --popup-title-size: 28px;
+
+    /* ขนาดปุ่ม OK */
+    --ok-button-width: 130px;
+
+}
+
+/* =========================================
+   GENERAL
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    background-color: #891318;
+    background-image: url("background.png");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: #ffdf91;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+/* =========================================
+   SPLIT SCREEN LAYOUT
+========================================= */
+
+.container {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: var(--page-padding);
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, var(--left-width))
+        minmax(0, 1fr);
+
+    align-items: center;
+    justify-content: center;
+}
+
+/* =========================================
+   LEFT SIDE - LOGO
+========================================= */
+
+.left-panel {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translate(
+        var(--logo-x),
+        var(--logo-y)
+    );
+}
+
+.header-logo {
+    display: block;
+
+    width: var(--logo-size);
+    max-width: 100%;
+
+    height: auto;
+    max-height: none;
+
+    object-fit: contain;
+
+    margin: 0 auto;
+}
+
+/* =========================================
+   RIGHT SIDE - WHEEL AND BUTTONS
+========================================= */
+
+.right-panel {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    transform: translate(
+        var(--wheel-x),
+        var(--wheel-y)
+    );
+}
+
+/* =========================================
+   BINGO WHEEL
+========================================= */
+
+.wheel-box {
+    position: relative;
+
+    width: var(--wheel-size);
+    max-width: 100%;
+
+    aspect-ratio: 1 / 1;
+
+    flex-shrink: 0;
+
+    margin: 0 auto;
+
+    filter: drop-shadow(
+        0 8px 18px rgba(0,0,0,0.4)
+    );
+}
+
+#wheel {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* POINTER */
+
+.pointer {
+    position: absolute;
+
+    top: -12px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 5;
+
+    width: 0;
+    height: 0;
+
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 40px solid #ffe49a;
+
+    filter: drop-shadow(
+        0 3px 3px rgba(0,0,0,0.5)
+    );
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.button-container {
+    display: flex;
+
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--button-gap);
+
+    width: 100%;
+
+    margin: var(--button-spacing) auto 0;
+}
+
+button {
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+
+    transition:
+        transform 0.15s,
+        opacity 0.15s;
+}
+
+button:hover:not(:disabled) {
+    transform: scale(1.04);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* SPIN NOW */
+
+.spin-btn {
+    display: block;
+
+    width: var(--spin-button-width);
+    max-width: 100%;
+
+    padding: 16px 20px;
+
+    border: 2px solid #fff0c3;
+    border-radius: 50px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe9a6,
+        #dfa936,
+        #ffdf80
+    );
+
+    color: #790c14;
+
+    font-size: var(--spin-button-font);
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,0.25);
+}
+
+/* FULL SCREEN */
+
+.fullscreen-btn {
+    display: block;
+
+    width: var(--fullscreen-button-width);
+    max-width: 100%;
+
+    padding: 10px 12px;
+
+    border: 1px solid #e6b83e;
+    border-radius: 30px;
+
+    background: transparent;
+
+    color: #ffe39a;
+
+    font-size: var(--fullscreen-button-font);
+    font-weight: bold;
+
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+/* =========================================
+   POPUP
+========================================= */
+
+.modal {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 100;
+
+    background: rgba(0,0,0,0.78);
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    width: var(--popup-width);
+    max-width: 95%;
+
+    padding: 30px 20px;
+
+    border: 3px solid #f5d477;
+    border-radius: 25px;
+
+    background: linear-gradient(
+        145deg,
+        #a91620,
+        #710811
+    );
+
+    box-shadow:
+        0 0 35px rgba(255,204,85,0.3);
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    animation: popup 0.3s ease-out;
+}
+
+@keyframes popup {
+
+    from {
+        transform: scale(0.7);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+}
+
+/* YOUR BINGO */
+
+.result-title {
+    width: 100%;
+
+    margin: 0 0 15px;
+
+    color: #ffe39a;
+
+    font-size: var(--popup-title-size);
+    font-weight: 900;
+
+    letter-spacing: 2px;
+
+    text-align: center;
+}
+
+/* POPUP EMOJI */
+
+.result-emoji {
+    width: 100%;
+
+    margin: 15px auto 25px;
+
+    font-size: var(--popup-emoji-size);
+    line-height: 1.3;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    font-family:
+        "Segoe UI Emoji",
+        "Apple Color Emoji",
+        sans-serif;
+}
+
+/* OK BUTTON */
+
+.ok-btn {
+    display: block;
+
+    width: var(--ok-button-width);
+    max-width: 100%;
+
+    margin: 0 auto;
+
+    padding: 13px 20px;
+
+    border: 0;
+    border-radius: 30px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe9a6,
+        #dfa936
+    );
+
+    color: #790c14;
+
+    font-size: 16px;
+    font-weight: 900;
+
+    letter-spacing: 1px;
+}
+
+/* BINGO COMPLETE */
+
+.complete-title {
+    width: 100%;
+
+    font-size: 28px;
+    color: #ffe39a;
+    font-weight: 900;
+
+    margin-bottom: 15px;
+
+    text-align: center;
+}
+
+.complete-text {
+    width: 100%;
+
+    color: #fff0c3;
+    font-size: 16px;
+
+    margin-bottom: 25px;
+
+    text-align: center;
+}
+
+/* =========================================
+   MOBILE - VERTICAL LAYOUT
+========================================= */
+
+@media (max-width: 700px) {
+
+    .container {
+        grid-template-columns: 1fr;
+
+        gap: 25px;
+
+        padding: 25px 15px;
+    }
+
+    .left-panel {
+        transform: none;
+    }
+
+    .right-panel {
+        transform: none;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE - LOGO -->
+
+    <div class="left-panel">
+
+        <img
+            src="header-logo.png"
+            class="header-logo"
+            alt="WARANZ PARTY BINGO"
+        >
+
+    </div>
+
+    <!-- RIGHT SIDE - WHEEL -->
+
+    <div class="right-panel">
+
+        <div class="wheel-box">
+
+            <div class="pointer"></div>
+
+            <canvas
+                id="wheel"
+                width="1000"
+                height="1000">
+            </canvas>
+
+        </div>
+
+        <!-- BUTTONS -->
+
+        <div class="button-container">
+
+            <button
+                id="spinBtn"
+                class="spin-btn">
+                SPIN NOW
+            </button>
+
+            <button
+                id="fullscreenBtn"
+                class="fullscreen-btn">
+                ⛶ FULL SCREEN
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- WINNER POPUP -->
+
+<div class="modal" id="winnerModal">
+
+    <div class="modal-content">
+
+        <h2 class="result-title">
+            YOUR BINGO!
+        </h2>
+
+        <div
+            class="result-emoji"
+            id="winnerEmoji">
+        </div>
+
+        <button
+            class="ok-btn"
+            id="confirmBtn">
+            OK
+        </button>
+
+    </div>
+
+</div>
+
+<!-- COMPLETE POPUP -->
+
+<div class="modal" id="completeModal">
+
+    <div class="modal-content">
+
+        <div class="complete-title">
+            🎉 BINGO COMPLETE 🎉
+        </div>
+
+        <div class="complete-text">
+            All 60 emojis have been selected!
+        </div>
+
+        <button
+            class="ok-btn"
+            id="restartBtn">
+            OK
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =========================================
+   60 BINGO EMOJIS
+========================================= */
+
+const initialEmojis = [
+
+    "🐐", "🧧", "🍊", "🌙", "🏮",
+    "🌺", "🥮", "🍜", "🐲", "🌳",
+
+    "🎆", "🧨", "🥟", "🐼", "🥢",
+    "🐉", "🍵", "🍚", "🍢", "🍡",
+
+    "🥠", "🍘", "👑", "🐇", "🦢",
+    "🎏", "🎊", "🧀", "🌾", "🍬",
+
+    "🍍", "🎹", "🌈", "🏵️", "🥂",
+    "🧶", "🍰", "🍄", "🔮", "🎁",
+
+    "🥜", "💰", "🌻", "🐎", "🍫",
+    "🎴", "🍞", "🍑", "🦋", "🎉",
+
+    "⛩️", "🦚", "🦜", "🐓", "🕊️",
+    "🌽", "🌊", "🍌", "🎀", "🌸"
+
+];
+
+let emojis = [...initialEmojis];
+
+let rotation = 0;
+let spinning = false;
+let pendingWinnerIndex = null;
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const canvas =
+    document.getElementById("wheel");
+
+const ctx =
+    canvas.getContext("2d");
+
+const spinBtn =
+    document.getElementById("spinBtn");
+
+const fullscreenBtn =
+    document.getElementById("fullscreenBtn");
+
+const winnerModal =
+    document.getElementById("winnerModal");
+
+const winnerEmoji =
+    document.getElementById("winnerEmoji");
+
+const confirmBtn =
+    document.getElementById("confirmBtn");
+
+const completeModal =
+    document.getElementById("completeModal");
+
+const restartBtn =
+    document.getElementById("restartBtn");
+
+const center = 500;
+const radius = 475;
+const fullCircle = Math.PI * 2;
+
+/* =========================================
+   READ SIZE CONTROL
+========================================= */
+
+function getEmojiSize() {
+
+    return parseFloat(
+
+        getComputedStyle(
+            document.documentElement
+        ).getPropertyValue("--emoji-size")
+
+    ) || 40;
+
+}
+
+function getEmojiPosition() {
+
+    return parseFloat(
+
+        getComputedStyle(
+            document.documentElement
+        ).getPropertyValue("--emoji-position")
+
+    ) || 0.85;
+
+}
+
+/* =========================================
+   DRAW WHEEL
+========================================= */
+
+function drawWheel() {
+
+    ctx.clearRect(0, 0, 1000, 1000);
+
+    if (emojis.length === 0) return;
+
+    const slice =
+        fullCircle / emojis.length;
+
+    const fontSize =
+        getEmojiSize();
+
+    const textRadius =
+        radius * getEmojiPosition();
+
+    /* DRAW ALL SLICES */
+
+    emojis.forEach((emoji, index) => {
+
+        const startAngle =
+            -Math.PI / 2
+            + rotation
+            + index * slice;
+
+        const endAngle =
+            startAngle + slice;
+
+        ctx.beginPath();
+
+        ctx.moveTo(center, center);
+
+        ctx.arc(
+            center,
+            center,
+            radius,
+            startAngle,
+            endAngle
+        );
+
+        ctx.closePath();
+
+        ctx.fillStyle =
+            index % 2 === 0
+            ? "#a81720"
+            : "#d49b32";
+
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffe5a0";
+        ctx.lineWidth = 3;
+
+        ctx.stroke();
+
+    });
+
+    /* DRAW EMOJIS */
+
+    emojis.forEach((emoji, index) => {
+
+        const middleAngle =
+            -Math.PI / 2
+            + rotation
+            + index * slice
+            + slice / 2;
+
+        const x =
+            center
+            + Math.cos(middleAngle)
+            * textRadius;
+
+        const y =
+            center
+            + Math.sin(middleAngle)
+            * textRadius;
+
+        ctx.save();
+
+        ctx.translate(x, y);
+
+        ctx.font =
+            `${fontSize}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(emoji, 0, 0);
+
+        ctx.restore();
+
+    });
+
+    /* OUTER GOLD RING */
+
+    ctx.beginPath();
+
+    ctx.arc(
+        center,
+        center,
+        radius,
+        0,
+        fullCircle
+    );
+
+    ctx.strokeStyle = "#ffe6a1";
+    ctx.lineWidth = 15;
+
+    ctx.stroke();
+
+    /* CENTER CIRCLE */
+
+    ctx.beginPath();
+
+    ctx.arc(
+        center,
+        center,
+        42,
+        0,
+        fullCircle
+    );
+
+    ctx.fillStyle = "#f5d477";
+
+    ctx.fill();
+
+    ctx.strokeStyle = "#8d1019";
+    ctx.lineWidth = 7;
+
+    ctx.stroke();
+
+    ctx.beginPath();
+
+    ctx.arc(
+        center,
+        center,
+        17,
+        0,
+        fullCircle
+    );
+
+    ctx.fillStyle = "#8d1019";
+
+    ctx.fill();
+
+}
+
+/* =========================================
+   SPIN WHEEL
+========================================= */
+
+function spinWheel() {
+
+    if (
+        spinning ||
+        pendingWinnerIndex !== null ||
+        emojis.length === 0
+    ) return;
+
+    spinning = true;
+
+    spinBtn.disabled = true;
+
+    const winnerIndex =
+        Math.floor(
+            Math.random() * emojis.length
+        );
+
+    const slice =
+        fullCircle / emojis.length;
+
+    const currentRotation =
+        rotation;
+
+    const extraTurns =
+        7 + Math.floor(Math.random() * 3);
+
+    const desiredRotation =
+        -(winnerIndex + 0.5) * slice;
+
+    const normalizedCurrent =
+        ((currentRotation % fullCircle)
+        + fullCircle) % fullCircle;
+
+    const normalizedDesired =
+        ((desiredRotation % fullCircle)
+        + fullCircle) % fullCircle;
+
+    const difference =
+        (normalizedDesired
+        - normalizedCurrent
+        + fullCircle) % fullCircle;
+
+    const finalRotation =
+        currentRotation
+        + difference
+        + fullCircle * extraTurns;
+
+    const duration = 5000;
+
+    const startTime =
+        performance.now();
+
+    function animate(now) {
+
+        const elapsed =
+            now - startTime;
+
+        const progress =
+            Math.min(elapsed / duration, 1);
+
+        const eased =
+            1 - Math.pow(1 - progress, 4);
+
+        rotation =
+            currentRotation
+            + (finalRotation - currentRotation)
+            * eased;
+
+        drawWheel();
+
+        if (progress < 1) {
+
+            requestAnimationFrame(animate);
+
+        } else {
+
+            rotation =
+                finalRotation % fullCircle;
+
+            drawWheel();
+
+            spinning = false;
+
+            pendingWinnerIndex =
+                winnerIndex;
+
+            winnerEmoji.textContent =
+                emojis[winnerIndex];
+
+            winnerModal.classList.add("show");
+
+        }
+
+    }
+
+    requestAnimationFrame(animate);
+
+}
+
+/* =========================================
+   CONFIRM WINNER
+========================================= */
+
+confirmBtn.addEventListener("click", function() {
+
+    if (pendingWinnerIndex !== null) {
+
+        emojis.splice(
+            pendingWinnerIndex,
+            1
+        );
+
+        pendingWinnerIndex = null;
+
+    }
+
+    winnerModal.classList.remove("show");
+
+    drawWheel();
+
+    if (emojis.length === 0) {
+
+        spinBtn.disabled = true;
+
+        completeModal.classList.add("show");
+
+    } else {
+
+        spinBtn.disabled = false;
+
+    }
+
+});
+
+/* =========================================
+   BINGO COMPLETE
+========================================= */
+
+restartBtn.addEventListener("click", function() {
+
+    completeModal.classList.remove("show");
+
+});
+
+/* =========================================
+   FULL SCREEN
+========================================= */
+
+fullscreenBtn.addEventListener("click", async function() {
+
+    try {
+
+        if (!document.fullscreenElement) {
+
+            await document.documentElement
+                .requestFullscreen();
+
+        } else {
+
+            await document.exitFullscreen();
+
+        }
+
+    } catch (error) {
+
+        console.log("Fullscreen error:", error);
+
+    }
+
+});
+
+document.addEventListener("fullscreenchange", function() {
+
+    fullscreenBtn.textContent =
+        document.fullscreenElement
+        ? "⛶ EXIT FULL SCREEN"
+        : "⛶ FULL SCREEN";
+
+});
+
+/* =========================================
+   START
+========================================= */
+
+spinBtn.addEventListener("click", spinWheel);
+
+drawWheel();
+
+</script>
+
+</body>
+</html>
