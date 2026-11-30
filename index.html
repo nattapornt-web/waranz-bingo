@@ -31,16 +31,16 @@
     --left-width: 50%;
 
     /* ขยับโลโก้ซ้าย-ขวา */
-    --logo-x: 100px;
+    --logo-x: 60px;
 
     /* ขยับโลโก้ขึ้น-ลง */
     --logo-y: 0px;
 
     /* ขยับวงล้อและปุ่มซ้าย-ขวา */
-    --wheel-x: -100px;
+    --wheel-x: -60px;
 
     /* ขยับวงล้อและปุ่มขึ้น-ลง */
-    --wheel-y: 50px;
+    --wheel-y: 0px;
 
     /* ระยะห่างจากขอบจอ */
     --page-padding: 60px;
@@ -503,6 +503,22 @@ button:disabled {
     }
 
 }
+
+
+/* AUTO RESPONSIVE SCALING */
+:root { --fit-scale: 1; --design-width: 1920px; --design-height: 1080px; }
+@media (min-width: 701px) and (orientation: landscape) {
+ body { overflow: hidden; }
+ .container { position: absolute; left: 50%; top: 50%; width: var(--design-width); height: var(--design-height); min-height: 0; transform: translate(-50%, -50%) scale(var(--fit-scale)); }
+ .header-logo { max-height: 900px; }
+}
+@media (max-width: 700px), (orientation: portrait) {
+ .container { grid-template-columns: 1fr; gap: 20px; padding: 25px 15px; }
+ .left-panel, .right-panel { transform: none; }
+ .header-logo { width: min(var(--logo-size), 75vw, 35vh); }
+ .wheel-box { width: min(var(--wheel-size), 88vw, 52vh); }
+}
+.modal-content { max-height: 95dvh; overflow: auto; }
 
 </style>
 </head>
@@ -1047,6 +1063,18 @@ document.addEventListener("fullscreenchange", function() {
 spinBtn.addEventListener("click", spinWheel);
 
 drawWheel();
+
+
+function fitLayout() {
+ const root = document.documentElement;
+ const style = getComputedStyle(root);
+ const w = parseFloat(style.getPropertyValue('--design-width'));
+ const h = parseFloat(style.getPropertyValue('--design-height'));
+ root.style.setProperty('--fit-scale', Math.min(window.innerWidth / w, window.innerHeight / h));
+}
+window.addEventListener('resize', fitLayout);
+document.addEventListener('fullscreenchange', fitLayout);
+fitLayout();
 
 </script>
 
